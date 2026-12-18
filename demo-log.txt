@@ -1,0 +1,26 @@
+Loaded 24 records, 0 rejected, 24 data-quality warnings
+
+1. Normal workflow (recruiter):
+  OK      recruiter APPLICATION-0011 -> pending  (now pending)
+  OK      recruiter APPLICATION-0011 -> closed   (now closed)
+  OK      recruiter APPLICATION-0016 -> pending  (now pending)
+
+2. Invalid transitions (recruiter):
+  DENIED  recruiter APPLICATION-0011 -> open     [INVALID_TRANSITION] closed -> open is not allowed
+  DENIED  recruiter APPLICATION-0017 -> closed   [INVALID_TRANSITION] open -> closed is not allowed
+  DENIED  recruiter APPLICATION-0017 -> open     [INVALID_TRANSITION] open -> open is not allowed
+
+3. Unauthorized access:
+  DENIED  viewer    APPLICATION-0017 -> pending  [UNAUTHORIZED] role 'viewer' may not change status
+  DENIED  requester APPLICATION-0017 -> pending  [UNAUTHORIZED] role 'requester' may not change status
+  DENIED            APPLICATION-0017 -> pending  [UNAUTHORIZED] role '' may not change status
+  DENIED  recruiter APPLICATION-9999 -> pending  [NOT_FOUND] APPLICATION-9999
+
+4. Validation summary:
+  T01 PASS  Normal input: load 24 records; recruiter moves 0011 open->pending->closed
+  T02 PASS  Missing/empty input: empty file, header-only, absent file, row with blank status
+  T03 PASS  Constraint violation: every illegal status transition (incl. open->closed, closed->open, same->same)
+  T04 PASS  Unauthorized access: viewer/unknown/blank roles attempt status changes; anonymous read
+  T05 PASS  Constraint violation: unknown application id / unknown status value
+  T06 PASS  Data quality: submitted_date vs data dictionary (ISO date/time)
+  T07 PASS  Original input preserved after processing

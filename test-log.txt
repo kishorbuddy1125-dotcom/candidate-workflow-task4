@@ -1,0 +1,14 @@
+test_t01_normal (test_portal.Cases.test_t01_normal) ... ok
+test_t02_missing (test_portal.Cases.test_t02_missing) ... ok
+test_t03_invalid_transitions (test_portal.Cases.test_t03_invalid_transitions) ... ok
+test_t04_unauthorized (test_portal.Cases.test_t04_unauthorized) ... ok
+test_t05_unknown_id_status (test_portal.Cases.test_t05_unknown_id_status) ... ok
+test_t06_data_quality (test_portal.Cases.test_t06_data_quality) ... ok
+test_t07_original_untouched (test_portal.Cases.test_t07_original_untouched) ... ok
+test_authz_checked_before_transition_validity (test_portal.Extras.test_authz_checked_before_transition_validity) ... ok
+test_denied_attempts_are_audited (test_portal.Extras.test_denied_attempts_are_audited) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.003s
+
+OK

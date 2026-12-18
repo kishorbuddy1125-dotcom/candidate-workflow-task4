@@ -1,0 +1,11 @@
+seq,actor_role,action,application_id,outcome,detail
+1,recruiter,transition->pending,APPLICATION-0011,OK,open->pending
+2,recruiter,transition->closed,APPLICATION-0011,OK,pending->closed
+3,recruiter,transition->pending,APPLICATION-0016,OK,open->pending
+4,recruiter,transition->open,APPLICATION-0011,DENIED,closed->open not allowed
+5,recruiter,transition->closed,APPLICATION-0017,DENIED,open->closed not allowed
+6,recruiter,transition->open,APPLICATION-0017,DENIED,open->open not allowed
+7,viewer,transition->pending,APPLICATION-0017,DENIED,unauthorized role
+8,requester,transition->pending,APPLICATION-0017,DENIED,unauthorized role
+9,,transition->pending,APPLICATION-0017,DENIED,unauthorized role
+10,recruiter,transition->pending,APPLICATION-9999,DENIED,not found

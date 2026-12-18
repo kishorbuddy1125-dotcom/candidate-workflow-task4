@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Recruitment portal QA demo</title>
+<meta name="claude:search" content="Interactive demo of a recruitment portal application tracker using 24 synthetic records. Pick an acting role, try to change application status, and see invalid transitions and unauthorized actions blocked, with an audit log and a built-in QA check runner. Similar to a status workflow or permissions tester.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f3f4f1;--panel:#fff;--ink:#1b2430;--mute:#5d6877;--line:#d9ddd6;--accent:#1f4e79;--accent-ink:#fff;
+--open:#1f6f55;--open-bg:#dff1e8;--pend:#8a5a00;--pend-bg:#fbeccb;--clos:#4b5563;--clos-bg:#e5e7eb;
+--bad:#a1281f;--bad-bg:#f9dcd8;--ok:#1f6f55;--ok-bg:#dff1e8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#14181e;--panel:#1c222b;--ink:#e6e9ee;--mute:#9aa5b4;--line:#2d3642;--accent:#6aa7dd;--accent-ink:#0f1720;
+--open:#6fd0a6;--open-bg:#1b3a2e;--pend:#f0c470;--pend-bg:#3c2f12;--clos:#b4bcc8;--clos-bg:#2a313b;--bad:#ff9d94;--bad-bg:#46211e;--ok:#6fd0a6;--ok-bg:#1b3a2e}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#14181e;--panel:#1c222b;--ink:#e6e9ee;--mute:#9aa5b4;--line:#2d3642;--accent:#6aa7dd;--accent-ink:#0f1720;
+--open:#6fd0a6;--open-bg:#1b3a2e;--pend:#f0c470;--pend-bg:#3c2f12;--clos:#b4bcc8;--clos-bg:#2a313b;--bad:#ff9d94;--bad-bg:#46211e;--ok:#6fd0a6;--ok-bg:#1b3a2e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.6rem;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:1.05rem;margin:0 0 10px}
+p{margin:0}.sub{color:var(--mute);max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;margin:18px 0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:none;color:var(--ink);padding:8px 14px;font:inherit;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.lbl{font-weight:600;margin-right:8px}
+.note{color:var(--mute);font-size:.9rem}
+#msg{min-height:44px;border-radius:8px;padding:10px 14px;margin-bottom:14px;border:1px solid var(--line);background:var(--panel);color:var(--mute)}
+#msg.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+#msg.bad{background:var(--bad-bg);color:var(--bad);border-color:transparent}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:.85rem}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.85rem;font-weight:600}
+.s-open{background:var(--open-bg);color:var(--open)}.s-pending{background:var(--pend-bg);color:var(--pend)}.s-closed{background:var(--clos-bg);color:var(--clos)}
+.act button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:3px 8px;margin-right:4px;font:inherit;font-size:.85rem;cursor:pointer}
+.act button:hover{border-color:var(--accent)}
+.primary{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.ghost{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+ul.log{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto;font-size:.88rem}
+ul.log li{padding:6px 0;border-bottom:1px solid var(--line)}
+.tag{font-weight:700;margin-right:6px}.tag.OK{color:var(--ok)}.tag.DENIED{color:var(--bad)}
+.qa{margin-top:16px}
+.qa li{padding:6px 0;border-bottom:1px solid var(--line);list-style:none}
+.qa ul{margin:0;padding:0}
+.pf{font-weight:700;margin-right:6px}.PASS{color:var(--ok)}.FAIL{color:var(--bad)}
+.rules{margin:0;padding-left:18px;color:var(--mute);font-size:.9rem}
+select{font:inherit;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+<h1>Recruitment portal QA demo</h1>
+<p class="sub">Try to change an application’s status as different roles. Illegal moves and unauthorized users are blocked and recorded. All 24 records are synthetic.</p>
+
+<div class="bar">
+  <div><span class="lbl" id="rl">Acting as</span>
+    <div class="seg" role="group" aria-labelledby="rl" id="roles"></div></div>
+  <div><label class="lbl" for="flt">Show</label>
+    <select id="flt"><option value="">All statuses</option><option>open</option><option>pending</option><option>closed</option></select></div>
+  <button class="ghost" id="reset">Reset data</button>
+</div>
+
+<div id="msg" role="status" aria-live="polite">Choose a role, then use the buttons in the table.</div>
+
+<div class="grid">
+  <section class="panel">
+    <h2>Applications</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Application</th><th>Role</th><th>Status</th><th>Submitted</th><th>Reviewer</th><th>Move to</th></tr></thead>
+      <tbody id="rows"></tbody></table></div>
+  </section>
+  <aside>
+    <section class="panel">
+      <h2>Rules under test</h2>
+      <ul class="rules">
+        <li>Allowed: open → pending, pending → open, pending → closed.</li>
+        <li>Closed is final. Open → closed is not allowed.</li>
+        <li>Only the recruiter role can change status. Viewer can only read.</li>
+        <li>Unknown or missing roles are denied before anything else is checked.</li>
+      </ul>
+    </section>
+    <section class="panel" style="margin-top:16px">
+      <h2>Audit log</h2>
+      <ul class="log" id="log"><li class="note">No attempts yet.</li></ul>
+    </section>
+  </aside>
+</div>
+
+<section class="panel qa">
+  <h2>QA checks</h2>
+  <p class="note" style="margin-bottom:10px">Runs the validation cases against a fresh copy of the data. Your changes above are not affected.</p>
+  <button class="primary" id="runqa">Run QA checks</button>
+  <ul id="qa" style="margin-top:10px"></ul>
+</section>
+</main>
+
+<script>
+const STATUSES=["open","pending","closed"];
+const TRANS={open:["pending"],pending:["open","closed"],closed:[]};
+const WRITE=["recruiter"], READ=["recruiter","viewer"];
+const ROLES=[["recruiter","Recruiter"],["viewer","Viewer"],["requester","Requester"],["","No role"]];
+// id, applicant role, status, date label, reviewer role (synthetic practice data)
+const RAW="owner,pending,1,recruiter;agent,pending,2,viewer;owner,pending,3,viewer;requester,closed,4,recruiter;agent,closed,5,viewer;requester,pending,1,recruiter;owner,closed,2,recruiter;agent,pending,3,recruiter;agent,pending,4,recruiter;requester,closed,5,viewer;agent,open,1,recruiter;owner,closed,2,recruiter;owner,pending,3,recruiter;requester,pending,4,recruiter;owner,open,5,viewer;owner,open,1,recruiter;owner,open,2,recruiter;requester,open,3,recruiter;agent,pending,4,viewer;requester,open,5,recruiter;agent,pending,1,viewer;owner,open,2,recruiter;agent,open,3,viewer;owner,open,4,viewer";
+const fresh=()=>RAW.split(";").map((s,i)=>{const[a,b,c,d]=s.split(",");
+  return{id:"APPLICATION-"+String(i+1).padStart(4,"0"),role:a,status:b,date:"Submitted Date "+c,reviewer:d}});
+
+function createStore(){
+  const recs=fresh(),audit=[];
+  const log=(actor,action,id,outcome,detail)=>audit.push({actor:actor||"(none)",action,id,outcome,detail});
+  function transition(actor,id,to){
+    const act="move to "+to;
+    if(!WRITE.includes(actor)){log(actor,act,id,"DENIED","unauthorized role");return{ok:false,code:"UNAUTHORIZED",text:"Role “"+(actor||"none")+"” cannot change status. Switch to Recruiter to make changes."}}
+    const r=recs.find(x=>x.id===id);
+    if(!r){log(actor,act,id,"DENIED","not found");return{ok:false,code:"NOT_FOUND",text:id+" does not exist."}}
+    if(!STATUSES.includes(to)){log(actor,act,id,"DENIED","unknown status");return{ok:false,code:"INVALID_INPUT",text:"Unknown status “"+to+"”."}}
+    if(!TRANS[r.status].includes(to)){log(actor,act,id,"DENIED",r.status+" to "+to+" not allowed");
+      return{ok:false,code:"INVALID_TRANSITION",text:r.status+" → "+to+" is not allowed. "+(r.status==="closed"?"Closed applications cannot change.":"Allowed next status: "+(TRANS[r.status].join(", ")||"none")+".")}}
+    const from=r.status;r.status=to;log(actor,act,id,"OK",from+" to "+to);
+    return{ok:true,code:"OK",text:id+" moved from "+from+" to "+to+"."}}
+  return{recs,audit,transition};
+}
+
+let store=createStore(),actor="recruiter";
+const $=id=>document.getElementById(id);
+
+function setMsg(res){const m=$("msg");m.className=res.ok?"ok":"bad";m.textContent=(res.ok?"Moved. ":"Blocked ("+res.code+"). ")+res.text}
+function render(){
+  const f=$("flt").value;
+  $("rows").innerHTML=store.recs.filter(r=>!f||r.status===f).map(r=>
+    "<tr><td>"+r.id+"</td><td>"+r.role+"</td><td><span class=\"badge s-"+r.status+"\">"+r.status+"</span></td><td>"+r.date+"</td><td>"+r.reviewer+"</td><td class=\"act\">"+
+    STATUSES.map(s=>"<button data-id=\""+r.id+"\" data-to=\""+s+"\" aria-label=\"Move "+r.id+" to "+s+"\">"+s+"</button>").join("")+"</td></tr>").join("");
+  const a=store.audit.slice().reverse();
+  $("log").innerHTML=a.length?a.map(e=>"<li><span class=\"tag "+e.outcome+"\">"+e.outcome+"</span>"+e.actor+": "+e.action+" on "+e.id+" <span class=\"note\">("+e.detail+")</span></li>").join(""):"<li class=\"note\">No attempts yet.</li>";
+}
+function renderRoles(){
+  $("roles").innerHTML=ROLES.map(([v,l])=>"<button data-role=\""+v+"\" aria-pressed=\""+(v===actor)+"\">"+l+"</button>").join("");
+}
+$("roles").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;actor=b.dataset.role;renderRoles();
+  $("msg").className="";$("msg").textContent="Acting as "+(actor||"no role")+". "+(WRITE.includes(actor)?"You can change status.":"Status changes will be blocked.")});
+$("rows").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;setMsg(store.transition(actor,b.dataset.id,b.dataset.to));render()});
+$("flt").addEventListener("change",render);
+$("reset").addEventListener("click",()=>{store=createStore();$("msg").className="";$("msg").textContent="Data reset to the original 24 records.";render()});
+
+function runQA(){
+  const out=[],add=(id,name,exp,obs,ok)=>out.push({id,name,exp,obs,ok});
+  // T01 normal
+  let s=createStore();const a=s.transition("recruiter","APPLICATION-0011","pending"),b=s.transition("recruiter","APPLICATION-0011","closed");
+  add("T01","Normal workflow","24 records; open → pending → closed succeeds",s.recs.length+" records; "+a.code+", "+b.code,s.recs.length===24&&a.ok&&b.ok);
+  // T02 empty/missing
+  s=createStore();const nf=s.transition("recruiter","APPLICATION-9999","pending"),ns=s.transition("recruiter","APPLICATION-0011",""),nr=s.transition(undefined,"APPLICATION-0011","pending");
+  add("T02","Missing input (unknown id, empty status, missing role)","NOT_FOUND, INVALID_INPUT, UNAUTHORIZED",nf.code+", "+ns.code+", "+nr.code,nf.code==="NOT_FOUND"&&ns.code==="INVALID_INPUT"&&nr.code==="UNAUTHORIZED");
+  // T03 invalid transitions
+  let bad=[],wrong=0;
+  for(const from of STATUSES)for(const to of STATUSES){const st=createStore(),rec=st.recs.find(r=>r.status===from),res=st.transition("recruiter",rec.id,to),legal=TRANS[from].includes(to);
+    if(res.ok!==legal)wrong++;if(!legal)bad.push(from+"→"+to)}
+  add("T03","Every illegal transition","6 of 9 combinations rejected, 3 allowed",bad.length+" rejected ("+bad.join(", ")+"); mismatches: "+wrong,wrong===0&&bad.length===6);
+  // T04 unauthorized
+  s=createStore();let den=0,tot=0;const before=JSON.stringify(s.recs);
+  for(const r of s.recs.slice())for(const to of STATUSES){tot++;if(s.transition("viewer",r.id,to).code==="UNAUTHORIZED")den++}
+  const others=["owner","agent","requester","","admin"].map(x=>s.transition(x,"APPLICATION-0011","pending").code);
+  add("T04","Unauthorized access","Viewer denied 72/72; other roles denied; data unchanged","Viewer denied "+den+"/"+tot+"; others: "+others.join(", ")+"; unchanged: "+(JSON.stringify(s.recs)===before),den===72&&tot===72&&others.every(c=>c==="UNAUTHORIZED")&&JSON.stringify(s.recs)===before);
+  // T05 authz before validity
+  s=createStore();const c=s.transition("viewer","APPLICATION-0004","open");
+  add("T05","Authorization checked before transition rules","Viewer attempting closed → open gets UNAUTHORIZED only",c.code,c.code==="UNAUTHORIZED");
+  // T06 audit
+  s=createStore();s.transition("viewer","APPLICATION-0011","pending");s.transition("recruiter","APPLICATION-0004","open");
+  add("T06","Denied attempts are logged","2 DENIED audit entries",s.audit.map(x=>x.outcome).join(", "),s.audit.length===2&&s.audit.every(x=>x.outcome==="DENIED"));
+  const pass=out.filter(x=>x.ok).length;
+  $("qa").innerHTML="<li><strong>"+pass+" of "+out.length+" checks passed</strong></li>"+out.map(x=>"<li><span class=\"pf "+(x.ok?"PASS":"FAIL")+"\">"+(x.ok?"PASS":"FAIL")+"</span><strong>"+x.id+" "+x.name+".</strong><br><span class=\"note\">Expected: "+x.exp+"<br>Observed: "+x.obs+"</span></li>").join("");
+}
+$("runqa").addEventListener("click",runQA);
+renderRoles();render();
+</script>
+</body>
+</html>
